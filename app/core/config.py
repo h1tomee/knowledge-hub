@@ -16,7 +16,7 @@ class Settings(BaseSettings): # конфиг дб
     access_token_expire_minutes: int = 30
 
     upload_dir: str = "uploads" 
-    max_upload_md: int = 20
+    max_upload_mb: int = 20
 
     model_config = SettingsConfigDict(env_file='.env', extra="ignore")
 

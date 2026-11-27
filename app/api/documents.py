@@ -52,10 +52,10 @@ async def upload_document(
 
 
     content = await file.read()
-    if len(content) == settings.max_upload_md * 1024 * 1024: # срабатывает если файл больше дозволенного
+    if len(content) > settings.max_upload_mb * 1024 * 1024: # срабатывает если файл больше дозволенного
         raise HTTPException(
             status_code=status.HTTP_413_CONTENT_TOO_LARGE,
-            detail=f"File is longer than {settings.max_upload_md} mb",
+            detail=f"File is longer than {settings.max_upload_mb} mb",
         )
 
     document = Document(user_id = current_user.id, filename = filename) # добавляет в сессию документ, но не загружает его в библиотеку юзера
@@ -87,7 +87,7 @@ async def list_documents(
     return result.scalars().all() # возвращает список документов
 
 
-@router.get("/{documen_id}/download") # скачивание документа
+@router.get("/{document_id}/download") # скачивание документа
 async def download_document(
     document_id: int,
     current_user: User = Depends(get_current_user),

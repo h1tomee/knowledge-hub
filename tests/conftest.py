@@ -44,3 +44,34 @@ async def client():
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.drop_all)
     await engine.dispose()
+
+
+
+@pytest.fixture(autouse=True)
+def upload_dir(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings, "upload_dir", str(tmp_path))
+    return tmp_path
+
+
+async def make_headers(client, email):
+    await client.post(
+        "/users/register", json = {"email": email, "password": "sosiska228"}
+    )
+
+    response = await client.post(
+        "auth/login", data = {"username": email, "password": "sosiska228"}
+    )
+
+    token = response.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
+
+
+
+@pytest.fixture
+async def auth_headers(client):
+    return await make_headers(client, "user@example.com")
+
+
+@pytest.fixture
+async def other_headers(client):
+    return await make_headers(client, "other@example.com")
