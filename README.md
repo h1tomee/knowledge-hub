@@ -21,6 +21,6 @@ docker compose up --build
 
 ## Тесты
 ```bash
-pip install -r requirements-dev.txt
+pip install -r requirements.txt
 pytest -v
 ```
