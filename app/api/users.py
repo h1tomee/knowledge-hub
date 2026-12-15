@@ -1,32 +1,24 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import hash_password
+from app.api.deps import get_current_user
 from app.db.session import get_session
 from app.models.user import User
 from app.schemas.user import UserCreate, UserRead
-from app.api.deps import get_current_user
+from app.services import user as user_service
 
 router = APIRouter(prefix="/users", tags=["users"])
 
 
-@router.post("/register", response_model=UserRead, status_code=status.HTTP_201_CREATED) # регистрация юзера
+@router.post("/register", response_model=UserRead, status_code=status.HTTP_201_CREATED)
 async def register(data: UserCreate, session: AsyncSession = Depends(get_session)):
-    email = data.email.lower()
-
-    result = await session.execute(select(User).where(User.email == email)) # проверка наличия вводимой почты на ее наличие в бд
-    if result.scalar_one_or_none() is not None:
+    try:
+        return await user_service.register_user(session, data.email, data.password)
+    except user_service.EmailAlreadyRegistered:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Email already registered"
+            detail="Email already registered",
         )
-
-    user = User(email=email, hashed_password = hash_password(data.password)) # добавление в дб юзера если прошлая функция не отработала
-    session.add(user)
-    await session.commit()
-    await session.refresh(user)
-    return user
 
 
 @router.get("/me", response_model=UserRead)
